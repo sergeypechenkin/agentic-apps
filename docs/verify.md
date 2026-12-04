@@ -1,5 +1,19 @@
 # Local verification
 
+## Policy Q&A frontend NGINX CVE verification (2026-12-04)
+
+Scope: `src/frontend` plus deployment/runtime evidence collection for the existing Policy Q&A frontend Container App.
+
+| Check | Evidence |
+| --- | --- |
+| Frontend base image patch | [src/frontend/Dockerfile](/home/runner/work/agentic-apps/agentic-apps/src/frontend/Dockerfile) now uses `nginx:1.30.7-alpine` (reported fixed OSS stable branch for both CVEs) |
+| Listener-level HTTP/2 exposure from source config | [src/frontend/nginx.conf.template](/home/runner/work/agentic-apps/agentic-apps/src/frontend/nginx.conf.template) contains `listen 80;` and no `http2` listener directive |
+| Edge-vs-container protocol split from IaC | [infra/modules/platform.bicep](/home/runner/work/agentic-apps/agentic-apps/infra/modules/platform.bicep) keeps TLS at ingress (`allowInsecure: false`) and routes to container port `80` |
+| Runtime inventory and provenance workflow | `scripts/policy_frontend_nginx_audit.sh --resource-group <rg> --app <frontend-app>` collects active revision, image reference/digest lookup, `nginx -V`, and `nginx -T` listener evidence |
+| Local script execution in this workspace | `az account show` returned `Please run 'az login'` in this environment, so live runtime evidence must be collected in an authenticated operator session |
+
+Use the script output as private operational evidence and summarize conclusions without raw environment identifiers in public issue threads.
+
 ## Audiogram Studio (2026-10-19)
 
 Scope: the independent `src/audiogram` application only. The existing Policy Q&A deployment and source were not modified.

@@ -1,5 +1,26 @@
 # Deployment
 
+## Policy Q&A frontend (NGINX CVE remediation)
+
+Use the root azd project for Policy Q&A frontend updates:
+
+```bash
+cd /home/runner/work/agentic-apps/agentic-apps
+azd deploy frontend
+```
+
+Post-deploy runtime verification (private evidence only):
+
+```bash
+scripts/policy_frontend_nginx_audit.sh --resource-group <policy-rg> --app <policy-frontend-containerapp-name>
+```
+
+Acceptance checks for this issue:
+1. Active revision/image and digest provenance captured from runtime (not only Dockerfile tags).
+2. Runtime `nginx -V` confirms edition/version/build modules.
+3. Runtime `nginx -T` confirms no HTTP/2 listener on NGINX unless intentionally enabled and patched.
+4. Frontend health, static assets, API proxy and streaming chat still work after deployment.
+
 ## Audiogram Studio
 
 Public pilot: <https://ca-audiogram-tdazfm6mdtj6g.wittyground-32e6017d.swedencentral.azurecontainerapps.io/>.

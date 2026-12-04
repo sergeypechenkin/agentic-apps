@@ -1,6 +1,6 @@
 # Policy Q&A Agent — Implementation Plan
 
-> **Last updated:** 2026-10-14 · Spec: [spec.md](spec.md) · Deployment: [.azure/deployment-plan.md](../.azure/deployment-plan.md)
+> **Last updated:** 2026-12-04 · Spec: [spec.md](spec.md) · Deployment: [.azure/deployment-plan.md](../.azure/deployment-plan.md)
 
 ## 1. Agentic Loop gates (carried from spec §13)
 
@@ -74,7 +74,17 @@ Follows `rbac-contract.md`: backend UAMI → AcrPull(ACR), invoke rights on the 
 - Page-level citation: the Document Layout skill returns `locationMetadata.pageNumber`, so every index record is one page chunk with `file_name`, `file_url`, `page`; the backend verifies the quote against the cited PDF (see implementation.md deviation 1).
 - Per-user ACL trimming deferred (production next step).
 
-## 9. Audiogram implementation plan (2026-10-19)
+## 9. Policy Q&A frontend NGINX CVE response (2026-12-04)
+
+Scope: `src/frontend` only. No backend, hosted-agent, ingestion, or audiogram behavior changes.
+
+1. Inventory source vs running image references: track Dockerfile base image separately from active Container App revision image/digest and traffic assignment using `scripts/policy_frontend_nginx_audit.sh`.
+2. Verify live NGINX binary, build flags/modules and effective listeners (`nginx -V`, `nginx -T`) from the active revision; treat edge TLS/HTTP2 negotiation independently from in-container listeners.
+3. Keep frontend NGINX on an OSS build reported fixed for CVE-2026-123007 and CVE-2026-123633 (`1.30.7` stable line); document advisory mapping and any packaging/backport notes.
+4. If a live NGINX listener is found with HTTP/2 before patching, temporarily disable HTTP/2 at that listener only as mitigation, then proceed with full patch rollout.
+5. After deploy, re-collect active revision, image digest/provenance, NGINX version, listener evidence, health and frontend/API/streaming behavior checks through the existing azd workflow.
+
+## 10. Audiogram implementation plan (2026-10-19)
 
 Scope: spec section 14; additive second application only. Discovery of existing source/deployment is complete. Preserve all policy application services.
 

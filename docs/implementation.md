@@ -70,6 +70,21 @@ flowchart TD
 4. Ask the 6 scenario questions, then the restricted/out-of-scope/injection ones; compare with `docs/verification-evidence.md`.
 5. Repeat for new customers: point the data source at the customer's Blob/SharePoint (indexer data source), keep the skillset, index and knowledge source.
 
+## Policy Q&A frontend NGINX HTTP/2 CVE assessment and remediation (2026-12-04)
+
+- CVEs in scope: `CVE-2026-123007` and `CVE-2026-123633`, both requiring HTTP/2 on an NGINX listener.
+- Source configuration evidence:
+  - Frontend image base is NGINX OSS in [src/frontend/Dockerfile](/home/runner/work/agentic-apps/agentic-apps/src/frontend/Dockerfile) (updated from `nginx:1.27-alpine` to `nginx:1.30.7-alpine`).
+  - Effective template in [src/frontend/nginx.conf.template](/home/runner/work/agentic-apps/agentic-apps/src/frontend/nginx.conf.template) has only `listen 80;` and no `http2` directive.
+  - Container Apps ingress in [infra/modules/platform.bicep](/home/runner/work/agentic-apps/agentic-apps/infra/modules/platform.bicep) terminates external TLS (`allowInsecure: false`) and forwards to container port `80`.
+- Applicability rationale:
+  - Public edge HTTP/2 does not by itself make backend NGINX vulnerable; exposure requires HTTP/2 on the NGINX listener itself.
+  - Repository configuration indicates HTTP/1.x at the NGINX listener, so these CVEs are not triggered by current listener config.
+  - The base image was still upgraded to a reported fixed OSS branch (`1.30.7`) to remove latent risk if HTTP/2 is introduced later.
+- Operational evidence collection:
+  - Use [scripts/policy_frontend_nginx_audit.sh](/home/runner/work/agentic-apps/agentic-apps/scripts/policy_frontend_nginx_audit.sh) against the active Container App revision to collect image/digest provenance, runtime `nginx -V`, and effective listeners (`nginx -T`).
+  - Keep raw environment identifiers and command output out of public issue comments.
+
 ## Update: SharePoint as a second source
 
 policies-kb = policies-ks (Blob, index policies) + policies-sp-ks (SharePoint Online via the SharePoint indexer, Document Layout skill, index policies-sp). Citations are verified per source: Blob PDFs are opened from storage, SharePoint pages are read from the policies-sp index. See spec2cloud-issues.md item 20.

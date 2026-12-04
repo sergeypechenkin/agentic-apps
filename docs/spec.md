@@ -1,6 +1,6 @@
 # Policy Q&A Agent (Grounded, Cited) — Specification
 
-> **Last updated:** 2026-10-14
+> **Last updated:** 2026-12-04
 
 ## 1. Summary
 
@@ -50,7 +50,7 @@ Staff ask natural-language questions and receive grounded answers drawn only fro
 | --- | --- |
 | Performance | p95 < 15 s for a grounded answer (pilot) |
 | Availability | Dev-grade; no SLA |
-| Security | Managed identities + RBAC only; no keys/connection strings; staff-audience allow-list at ingestion; prompt/tool data capture ON in dev only |
+| Security | Managed identities + RBAC only; no keys/connection strings; staff-audience allow-list at ingestion; prompt/tool data capture ON in dev only; Policy Q&A frontend NGINX must stay on a vendor-supported build with CVE-2026-123007/CVE-2026-123633 fixes, and HTTP/2 must not be enabled on NGINX listeners unless explicitly reviewed and patched |
 | Privacy | Synthetic sample data only; no PII; minimal logging of user text outside App Insights |
 | Scalability | Pilot scale (≈10 docs) |
 | Observability | OTel traces/metrics/logs from frontend→backend→agent→toolbox→model into one App Insights |

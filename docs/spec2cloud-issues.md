@@ -110,3 +110,11 @@ The next screenshot showed overlays one row below actual hollow markers despite 
 The visible screenshot region reproduced concrete weaknesses: the old mask classified 99.33% as colored ink, thick strokes split into multiple row IDs, a partly visible row was missed, and absolute-threshold frequency clustering could mix caption words with labels. Shared adaptive/paper-relative ink masks, merged stroke fragments, independent printed intensity-label grounding and closest complete frequency-label rows address these without any fixed-dB shift. Hollow interiors now locate marker centers. Seven visible centers align within 1.66 screenshot pixels.
 
 Intermediate cloud checks exposed a bare-grid false positive and a 33-pixel snap onto an adjacent curve enclosure despite correct numeric dB. Near-axis Hough removal plus grid-relative color/darkness retention rejects skewed/colored grid ink; scale-consistent hollow interiors exclude neighboring curve triangles. Local suite: 113 backend / 12 frontend tests and production build pass. Final revision `ca-audiogram-tdazfm6mdtj6g--azd-1792416468` passed 35/35 reference values and 14/14 independently specified synthetic source centers, blank-grid recognition and browser rendering/exports. Failed intermediate runs and pilot limitations remain in `verify.md`.
+
+## 31. Policy Q&A frontend NGINX HTTP/2 CVE assessment (2026-12-04)
+
+- Scope: CVE-2026-123007 and CVE-2026-123633 on Policy Q&A frontend NGINX.
+- Source evidence: frontend NGINX template listens on port 80 without `http2`; Container Apps ingress terminates TLS before forwarding HTTP traffic to the container.
+- Remediation: frontend base image moved from `nginx:1.27-alpine` to `nginx:1.30.7-alpine` (reported fixed OSS stable branch for both CVEs).
+- Added operational audit script `scripts/policy_frontend_nginx_audit.sh` to inventory active revision/image vs source reference, attempt digest provenance lookup, and collect runtime `nginx -V` / `nginx -T` evidence from the running container.
+- In this coding environment Azure CLI is unauthenticated (`az login` required), so live deployment/revision output was intentionally not pasted into repository docs or issue comments.
