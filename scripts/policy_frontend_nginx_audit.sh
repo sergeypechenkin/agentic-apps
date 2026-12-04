@@ -18,7 +18,7 @@ USAGE
 
 RESOURCE_GROUP=""
 APP_NAME=""
-DOCKERFILE_PATH="/home/runner/work/agentic-apps/agentic-apps/src/frontend/Dockerfile"
+DOCKERFILE_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)/src/frontend/Dockerfile"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -126,7 +126,7 @@ else
       --query "[?contains(tags, '$tag')].digest | [0]" \
       -o tsv 2>/dev/null || true)"
     if [[ -n "$digest" ]]; then
-      echo "Resolved ACR digest for ${repository}:${tag}: ${digest}"
+      echo "Current ACR tag digest for ${repository}:${tag}: ${digest} (registry lookup only; running image digest remains unverified)"
     else
       echo "Could not resolve digest in ACR for ${repository}:${tag}. Check ACR permissions or image retention."
     fi
@@ -149,7 +149,7 @@ az containerapp exec \
   --resource-group "$RESOURCE_GROUP" \
   --name "$APP_NAME" \
   --revision "$ACTIVE_REVISION" \
-  --command "sh -lc 'nginx -T 2>&1 | grep -nE \"^[[:space:]]*listen|http2\" || true'"
+  --command "sh -lc 'config=\$(nginx -T 2>&1) || { printf \"%s\\n\" \"\$config\" >&2; exit 1; }; printf \"%s\\n\" \"\$config\" | grep -nE \"^[[:space:]]*listen|http2\" || true'"
 
 echo
 echo "=== Expected interpretation ==="
