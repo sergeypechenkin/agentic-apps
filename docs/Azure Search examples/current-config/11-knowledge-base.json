@@ -1,0 +1,36 @@
+{
+  "name": "policies-kb",
+  "description": "Approved staff policy documents (synthetic sample).",
+  "retrievalInstructions": null,
+  "answerInstructions": "Answer only from retrieved content. Support every statement with a [ref_id:N] reference. For each source used, state its file_url and page exactly as stored.",
+  "outputMode": "answerSynthesis",
+  "knowledgeSources": [
+    {
+      "name": "policies-ks",
+      "enableImageServing": null,
+      "enableFreshness": null
+    },
+    {
+      "name": "policies-sp-ks",
+      "enableImageServing": null,
+      "enableFreshness": null
+    }
+  ],
+  "models": [
+    {
+      "kind": "azureOpenAI",
+      "azureOpenAIParameters": {
+        "resourceUri": "https://<foundry-resource>.openai.azure.com",
+        "deploymentId": "gpt-5.4-mini",
+        "apiKey": null,
+        "modelName": "gpt-5.4-mini",
+        "authIdentity": null
+      }
+    }
+  ],
+  "encryptionKey": null,
+  "retrievalReasoningEffort": {
+    "kind": "low"
+  },
+  "corsOptions": null
+}

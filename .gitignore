@@ -1,0 +1,10 @@
+.azure/*
+!.azure/deployment-plan.md
+.env
+.venv/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.data/
+.playwright-mcp/

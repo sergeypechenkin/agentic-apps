@@ -1,0 +1,10 @@
+description: Approved staff policy knowledge base (Foundry IQ) and policy-qa skill behind one endpoint
+tools:
+  - type: mcp
+    name: policy_kb
+    server_label: policy_kb
+    server_url: ${KB_MCP_ENDPOINT}
+    project_connection_id: policy-kb-mcp
+    require_approval: never
+skills:
+  - name: policy-qa

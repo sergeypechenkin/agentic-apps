@@ -1,0 +1,19 @@
+name: audiogram-studio
+services:
+  audiogram:
+    project: ../../src/audiogram
+    language: python
+    host: containerapp
+    docker:
+      path: Dockerfile
+      remoteBuild: true
+infra:
+  provider: bicep
+hooks:
+  preprovision:
+    windows:
+      shell: pwsh
+      run: python preflight.py
+    posix:
+      shell: sh
+      run: python3 preflight.py

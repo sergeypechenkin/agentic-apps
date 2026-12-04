@@ -1,0 +1,25 @@
+{
+  "name": "policies-sp-ks",
+  "kind": "searchIndex",
+  "description": "Policy PDFs in a SharePoint Online library, one record per page chunk.",
+  "encryptionKey": null,
+  "searchIndexParameters": {
+    "searchIndexName": "policies-sp",
+    "semanticConfigurationName": "default-semantic-config",
+    "sourceDataFields": [
+      {
+        "name": "file_name"
+      },
+      {
+        "name": "file_url"
+      },
+      {
+        "name": "page"
+      },
+      {
+        "name": "content"
+      }
+    ],
+    "searchFields": []
+  }
+}

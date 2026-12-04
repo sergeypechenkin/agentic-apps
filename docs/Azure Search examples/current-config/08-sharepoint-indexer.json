@@ -1,0 +1,26 @@
+{
+  "name": "policies-sp-indexer",
+  "description": null,
+  "dataSourceName": "policies-sp",
+  "skillsetName": "policies-sp-skillset",
+  "targetIndexName": "policies-sp",
+  "disabled": null,
+  "schedule": {
+    "interval": "PT5M",
+    "startTime": "2026-10-16T08:29:45.453Z"
+  },
+  "parameters": {
+    "batchSize": 1,
+    "maxFailedItems": null,
+    "maxFailedItemsPerBatch": null,
+    "configuration": {
+      "indexedFileNameExtensions": ".pdf",
+      "dataToExtract": "contentAndMetadata",
+      "allowSkillsetToReadFileData": true
+    }
+  },
+  "fieldMappings": [],
+  "outputFieldMappings": [],
+  "cache": null,
+  "encryptionKey": null
+}

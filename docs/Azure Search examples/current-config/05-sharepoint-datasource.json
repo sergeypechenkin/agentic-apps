@@ -1,0 +1,18 @@
+{
+  "name": "policies-sp",
+  "description": null,
+  "type": "sharepoint",
+  "subtype": null,
+  "indexerPermissionOptions": [],
+  "credentials": {
+    "connectionString": "SharePointOnlineEndpoint=https://<tenant>.sharepoint.com;ApplicationId=<entra-app-id>;ApplicationSecret=<secret>;TenantId=<tenant-id>"
+  },
+  "container": {
+    "name": "defaultSiteLibrary",
+    "query": null
+  },
+  "dataChangeDetectionPolicy": null,
+  "dataDeletionDetectionPolicy": null,
+  "encryptionKey": null,
+  "identity": null
+}

@@ -1,0 +1,121 @@
+{
+  "name": "policies-skillset",
+  "description": "Page-aware chunking (Document Layout) + embeddings, one index record per chunk.",
+  "skills": [
+    {
+      "@odata.type": "#Microsoft.Skills.Util.DocumentIntelligenceLayoutSkill",
+      "name": "layout",
+      "description": null,
+      "context": "/document",
+      "outputMode": "oneToMany",
+      "markdownHeaderDepth": null,
+      "outputFormat": "text",
+      "extractionOptions": [
+        "locationMetadata"
+      ],
+      "inputs": [
+        {
+          "name": "file_data",
+          "source": "/document/file_data",
+          "sourceContext": null,
+          "inputs": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text_sections",
+          "targetName": "text_sections"
+        }
+      ],
+      "chunkingProperties": {
+        "unit": "characters",
+        "maximumLength": 2000,
+        "overlapLength": 200
+      }
+    },
+    {
+      "@odata.type": "#Microsoft.Skills.Text.AzureOpenAIEmbeddingSkill",
+      "name": "embed",
+      "description": null,
+      "context": "/document/text_sections/*",
+      "resourceUri": "https://<foundry-resource>.openai.azure.com",
+      "apiKey": null,
+      "deploymentId": "text-embedding-3-small",
+      "dimensions": 1536,
+      "modelName": "text-embedding-3-small",
+      "inputs": [
+        {
+          "name": "text",
+          "source": "/document/text_sections/*/content",
+          "sourceContext": null,
+          "inputs": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "embedding",
+          "targetName": "content_vector"
+        }
+      ],
+      "authIdentity": null
+    }
+  ],
+  "cognitiveServices": {
+    "@odata.type": "#Microsoft.Azure.Search.AIServicesByIdentity",
+    "description": null,
+    "subdomainUrl": "https://<foundry-resource>.services.ai.azure.com",
+    "identity": null
+  },
+  "knowledgeStore": null,
+  "indexProjections": {
+    "selectors": [
+      {
+        "targetIndexName": "policies",
+        "parentKeyFieldName": "parent_id",
+        "sourceContext": "/document/text_sections/*",
+        "mappings": [
+          {
+            "name": "content",
+            "source": "/document/text_sections/*/content",
+            "sourceContext": null,
+            "inputs": []
+          },
+          {
+            "name": "content_vector",
+            "source": "/document/text_sections/*/content_vector",
+            "sourceContext": null,
+            "inputs": []
+          },
+          {
+            "name": "page",
+            "source": "/document/text_sections/*/locationMetadata/pageNumber",
+            "sourceContext": null,
+            "inputs": []
+          },
+          {
+            "name": "file_name",
+            "source": "/document/metadata_storage_name",
+            "sourceContext": null,
+            "inputs": []
+          },
+          {
+            "name": "file_url",
+            "source": "/document/metadata_storage_path",
+            "sourceContext": null,
+            "inputs": []
+          },
+          {
+            "name": "title",
+            "source": "/document/metadata_storage_name",
+            "sourceContext": null,
+            "inputs": []
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "projectionMode": "skipIndexingParentDocuments"
+    }
+  },
+  "encryptionKey": null
+}

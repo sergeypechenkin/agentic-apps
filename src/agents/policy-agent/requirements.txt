@@ -1,0 +1,9 @@
+github-copilot-sdk==1.0.17
+azure-ai-agentserver-responses==2.3.0
+azure-ai-projects==2.8.0
+azure-identity==1.26.0
+azure-monitor-opentelemetry-exporter==1.0.0b58
+opentelemetry-sdk==1.45.1
+opentelemetry-instrumentation-openai-v2==2.3b0
+httpx==0.28.1
+python-dotenv==1.2.4

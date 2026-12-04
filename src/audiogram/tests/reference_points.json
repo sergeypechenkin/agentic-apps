@@ -1,0 +1,55 @@
+{
+  "description": "Visually transcribed real-image reference subsets and synthetic fixtures with independently generated axes and source marker centers. Source-pixel checks prevent a wrong calibration from passing by numerical round trip. Technical checks only; not clinical validation or exhaustive real-image annotation.",
+  "tolerance_db": 5,
+  "examples": [
+    {
+      "id": "two-panels",
+      "series": [
+        {
+          "ear": "right",
+          "conduction": "air",
+          "points": { "125": 45, "250": 45, "500": 45, "1000": 45, "2000": 35, "4000": 30, "8000": 60 }
+        },
+        {
+          "ear": "left",
+          "conduction": "air",
+          "points": { "125": 40, "250": 40, "500": 40, "1000": 45, "2000": 35, "4000": 25, "8000": 80 }
+        }
+      ]
+    },
+    {
+      "id": "before-after",
+      "series": [
+        {
+          "ear": null,
+          "conduction": null,
+          "points": { "125": 50, "250": 55, "500": 55, "1000": 50, "2000": 45, "4000": 55, "8000": 50 }
+        }
+      ]
+    },
+    {
+      "id": "linear-frequency-nonlinear-intensity",
+      "source_tolerance_pixels": 8,
+      "series": [
+        {
+          "ear": "right",
+          "conduction": "air",
+          "points": { "125": 50, "250": 40, "500": 60, "1000": 45, "2000": 35, "4000": 80, "8000": 90 },
+          "source_points": { "125": [150, 580], "250": [172.222, 506.4], "500": [216.667, 662.8], "1000": [305.556, 543.2], "2000": [483.333, 451.2], "4000": [838.889, 819.2], "8000": [1550, 892.8] }
+        }
+      ]
+    },
+    {
+      "id": "sepia-source-alignment",
+      "source_tolerance_pixels": 4,
+      "series": [
+        {
+          "ear": "right",
+          "conduction": "air",
+          "points": { "125": 10, "250": 10, "500": 20, "1000": 25, "2000": 40, "4000": 60, "8000": 25 },
+          "source_points": { "125": [60, 106.295], "250": [120, 106.295], "500": [180, 135.284], "1000": [240, 149.779], "2000": [300, 193.263], "4000": [360, 251.242], "8000": [420, 149.779] }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+server {
+  listen 80;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  location = /api/chat/stream {
+    proxy_pass https://${BACKEND_HOST};
+    proxy_http_version 1.1;
+    proxy_ssl_server_name on;
+    proxy_set_header Host ${BACKEND_HOST};
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_cache off;
+    gzip off;
+    proxy_read_timeout 240s;
+  }
+
+  location /api/ {
+    client_max_body_size 12m;
+    proxy_pass https://${BACKEND_HOST};
+    proxy_http_version 1.1;
+    proxy_ssl_server_name on;
+    proxy_set_header Host ${BACKEND_HOST};
+    proxy_read_timeout 180s;
+  }
+
+  location /assets/ {
+    try_files $uri =404;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+  }
+
+  location / {
+    try_files $uri /index.html;
+    add_header Cache-Control "no-store";
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "policies-ks",
+  "kind": "searchIndex",
+  "description": "Approved staff policy PDFs, one record per page chunk.",
+  "encryptionKey": null,
+  "searchIndexParameters": {
+    "searchIndexName": "policies",
+    "semanticConfigurationName": "default-semantic-config",
+    "sourceDataFields": [
+      {
+        "name": "file_name"
+      },
+      {
+        "name": "file_url"
+      },
+      {
+        "name": "page"
+      },
+      {
+        "name": "content"
+      }
+    ],
+    "searchFields": []
+  }
+}

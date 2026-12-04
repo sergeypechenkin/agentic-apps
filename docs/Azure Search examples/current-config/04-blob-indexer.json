@@ -1,0 +1,26 @@
+{
+  "name": "policies-indexer",
+  "description": null,
+  "dataSourceName": "policies-blob",
+  "skillsetName": "policies-skillset",
+  "targetIndexName": "policies",
+  "disabled": null,
+  "schedule": {
+    "interval": "PT5M",
+    "startTime": "2026-10-16T08:29:14.551Z"
+  },
+  "parameters": {
+    "batchSize": 1,
+    "maxFailedItems": null,
+    "maxFailedItemsPerBatch": null,
+    "configuration": {
+      "dataToExtract": "contentAndMetadata",
+      "parsingMode": "default",
+      "allowSkillsetToReadFileData": true
+    }
+  },
+  "fieldMappings": [],
+  "outputFieldMappings": [],
+  "cache": null,
+  "encryptionKey": null
+}
