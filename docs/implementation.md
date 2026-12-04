@@ -113,3 +113,10 @@ flowchart LR
 - Model/agent deviation: this is a fixed extraction pipeline, not an autonomous agent; no hosted agent/skills/toolbox is added. Local ink evidence is a heuristic, **not proof of complete or clinically accurate marker recognition**.
 - Deployment: isolated `azd up` succeeded in `audiogram-dev-swc` / `rg-audiogram-dev-swc`; subsequent code changes use `azd deploy audiogram`. Public endpoint: https://ca-audiogram-tdazfm6mdtj6g.wittyground-32e6017d.swedencentral.azurecontainerapps.io/. Actual write-set preflight passed; dedicated runtime MI has only AcrPull and OpenAI User on reused resources. No developer grants or Policy Q&A revisions were changed. Direct local developer inference remains unauthorized.
 - Python direct dependencies are pinned; full environment is in `requirements.lock.txt`; frontend has `package-lock.json`.
+
+## NGINX HTTP/2 CVE assessment (CVE-2026-123007, CVE-2026-123633)
+
+- Source assessment: the frontend image is built from `src/frontend/Dockerfile` (NGINX Open Source, Alpine). The only listener is `listen 80;` with no `http2` parameter and no `http2 on;` directive, so NGINX does not negotiate HTTP/2. Any HTTP/2 negotiated by the public Container Apps ingress terminates at the platform edge; edge-to-container traffic is HTTP/1.1 to port 80.
+- Applicability: the source configuration is not exposed to either CVE. The base image was nevertheless moved from `nginx:1.27-alpine` to `nginx:1.30.7-alpine` (reported fixed stable release for both CVEs) as defence in depth, and a comment guards against enabling `http2` on the listener.
+- Still to be confirmed against the live deployment (not possible from source alone): the running revision/image digest, `nginx -V` output and `nginx -T` effective config, and that the `1.30.7-alpine` tag exists and matches the vendor advisory (F5 K000164058, nginx.org advisories). Re-deploy with `azd deploy`, then check the frontend, static assets, `/api/` proxy and `/api/chat/stream` streaming. Keep environment identifiers out of public issues.
+- Remaining risk: tag/version provenance unverified until the image is built and `nginx -v` is checked.
