@@ -80,7 +80,7 @@ Trust boundary: browser → backend only; backend → agent via managed identity
 | --- | --- | --- |
 | Agent | Python, **GitHub Copilot SDK** (BYOK to Foundry), Responses API | agentic-loop default |
 | Backend | FastAPI | Spec2Cloud default |
-| Frontend | React + Vite (TS) | default |
+| Frontend | React + Vite (TS) | default (served by NGINX, HTTP/1.1 only on port 80; image pinned to patched stable 1.30.7-alpine, see implementation.md) |
 | IaC / deploy | azd + Bicep (AVM where available) | default |
 | Data | AI Search + Blob (stateless app; no Cosmos needed) | grounding only |
 

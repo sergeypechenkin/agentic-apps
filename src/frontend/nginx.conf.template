@@ -1,4 +1,5 @@
 server {
+  # HTTP/1.1 only: do not add `http2` here (CVE-2026-123007 / CVE-2026-123633 require HTTP/2 at the listener).
   listen 80;
   root /usr/share/nginx/html;
   index index.html;
