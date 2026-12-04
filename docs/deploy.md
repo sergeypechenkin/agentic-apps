@@ -15,6 +15,8 @@ Post-deploy runtime verification (private evidence only):
 scripts/policy_frontend_nginx_audit.sh --resource-group <policy-rg> --app <policy-frontend-containerapp-name>
 ```
 
+The audit inspects every active revision, including zero-weight revisions, and prints ingress traffic rules plus the latest revision name so each revision's image and NGINX evidence can be correlated with routing.
+
 Acceptance checks for this issue:
 1. Active revision/image and digest provenance captured from runtime (not only Dockerfile tags).
 2. Runtime `nginx -V` confirms edition/version/build modules.

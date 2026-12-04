@@ -71,26 +71,16 @@ az containerapp revision list \
   --query "[].{revision:name,active:properties.active,trafficWeight:properties.trafficWeight,image:properties.template.containers[0].image}" \
   -o table
 
-ACTIVE_REVISION="$(az containerapp revision list \
+ACTIVE_REVISIONS="$(az containerapp revision list \
   --resource-group "$RESOURCE_GROUP" \
   --name "$APP_NAME" \
-  --query "[?properties.active].name | [0]" \
+  --query "[?properties.active].name" \
   -o tsv)"
 
-if [[ -z "$ACTIVE_REVISION" ]]; then
-  echo "No active revision found for $APP_NAME" >&2
+if [[ -z "$ACTIVE_REVISIONS" ]]; then
+  echo "No active revisions found for $APP_NAME" >&2
   exit 1
 fi
-
-echo
-echo "Active revision: $ACTIVE_REVISION"
-
-ACTIVE_IMAGE="$(az containerapp revision show \
-  --resource-group "$RESOURCE_GROUP" \
-  --name "$APP_NAME" \
-  --revision "$ACTIVE_REVISION" \
-  --query "properties.template.containers[0].image" \
-  -o tsv)"
 
 ingress_transport="$(az containerapp show \
   --resource-group "$RESOURCE_GROUP" \
@@ -104,52 +94,74 @@ ingress_target_port="$(az containerapp show \
   --query "properties.configuration.ingress.targetPort" \
   -o tsv)"
 
-echo "Active image reference: $ACTIVE_IMAGE"
 echo "Ingress transport: ${ingress_transport:-unknown}"
 echo "Ingress targetPort: ${ingress_target_port:-unknown}"
 
 echo
-echo "=== Image digest provenance attempt ==="
-if [[ "$ACTIVE_IMAGE" == *"@sha256:"* ]]; then
-  echo "Image is already digest-pinned in the active revision: $ACTIVE_IMAGE"
-else
-  echo "Active revision image is tag-based (not digest-pinned in revision payload)."
-  registry="${ACTIVE_IMAGE%%/*}"
-  remainder="${ACTIVE_IMAGE#*/}"
-  repository="${remainder%:*}"
-  tag="${remainder##*:}"
-  if [[ "$registry" == *.azurecr.io && "$tag" != "$remainder" ]]; then
-    acr_name="${registry%%.azurecr.io}"
-    digest="$(az acr repository show-manifests \
-      --name "$acr_name" \
-      --repository "$repository" \
-      --query "[?contains(tags, '$tag')].digest | [0]" \
-      -o tsv 2>/dev/null || true)"
-    if [[ -n "$digest" ]]; then
-      echo "Current ACR tag digest for ${repository}:${tag}: ${digest} (registry lookup only; running image digest remains unverified)"
-    else
-      echo "Could not resolve digest in ACR for ${repository}:${tag}. Check ACR permissions or image retention."
-    fi
+echo "=== Ingress traffic assignments (latestRevision targets latestRevisionName) ==="
+az containerapp show \
+  --resource-group "$RESOURCE_GROUP" \
+  --name "$APP_NAME" \
+  --query "{latestRevisionName:properties.latestRevisionName,traffic:properties.configuration.ingress.traffic}" \
+  -o json
+
+# Keep the revision list separate from stdin used by az containerapp exec.
+while IFS= read -r -u 3 ACTIVE_REVISION; do
+  echo
+  echo "=== Active revision: $ACTIVE_REVISION ==="
+
+  ACTIVE_IMAGE="$(az containerapp revision show \
+    --resource-group "$RESOURCE_GROUP" \
+    --name "$APP_NAME" \
+    --revision "$ACTIVE_REVISION" \
+    --query "properties.template.containers[0].image" \
+    -o tsv)"
+
+  echo "Active image reference: $ACTIVE_IMAGE"
+
+  echo
+  echo "=== Image digest provenance attempt ==="
+  if [[ "$ACTIVE_IMAGE" == *"@sha256:"* ]]; then
+    echo "Image is already digest-pinned in the active revision: $ACTIVE_IMAGE"
   else
-    echo "Non-ACR image or untagged format; resolve digest from the image registry separately."
+    echo "Active revision image is tag-based (not digest-pinned in revision payload)."
+    registry="${ACTIVE_IMAGE%%/*}"
+    remainder="${ACTIVE_IMAGE#*/}"
+    repository="${remainder%:*}"
+    tag="${remainder##*:}"
+    if [[ "$registry" == *.azurecr.io && "$tag" != "$remainder" ]]; then
+      acr_name="${registry%%.azurecr.io}"
+      digest="$(az acr repository show-manifests \
+        --name "$acr_name" \
+        --repository "$repository" \
+        --query "[?contains(tags, '$tag')].digest | [0]" \
+        -o tsv 2>/dev/null || true)"
+      if [[ -n "$digest" ]]; then
+        echo "Current ACR tag digest for ${repository}:${tag}: ${digest} (registry lookup only; running image digest remains unverified)"
+      else
+        echo "Could not resolve digest in ACR for ${repository}:${tag}. Check ACR permissions or image retention."
+      fi
+    else
+      echo "Non-ACR image or untagged format; resolve digest from the image registry separately."
+    fi
   fi
-fi
 
-echo
-echo "=== Live NGINX version/build/modules ==="
-az containerapp exec \
-  --resource-group "$RESOURCE_GROUP" \
-  --name "$APP_NAME" \
-  --revision "$ACTIVE_REVISION" \
-  --command "sh -lc 'nginx -v 2>&1; echo; nginx -V 2>&1'"
+  echo
+  echo "=== Live NGINX version/build/modules ==="
+  az containerapp exec \
+    --resource-group "$RESOURCE_GROUP" \
+    --name "$APP_NAME" \
+    --revision "$ACTIVE_REVISION" \
+    --command "sh -lc 'nginx -v 2>&1; echo; nginx -V 2>&1'"
 
-echo
-echo "=== Live effective NGINX listeners (http2 evidence) ==="
-az containerapp exec \
-  --resource-group "$RESOURCE_GROUP" \
-  --name "$APP_NAME" \
-  --revision "$ACTIVE_REVISION" \
-  --command "sh -lc 'config=\$(nginx -T 2>&1) || { printf \"%s\\n\" \"\$config\" >&2; exit 1; }; printf \"%s\\n\" \"\$config\" | grep -nE \"^[[:space:]]*listen|http2\" || true'"
+  echo
+  echo "=== Live effective NGINX listeners (http2 evidence) ==="
+  az containerapp exec \
+    --resource-group "$RESOURCE_GROUP" \
+    --name "$APP_NAME" \
+    --revision "$ACTIVE_REVISION" \
+    --command "sh -lc 'config=\$(nginx -T 2>&1) || { printf \"%s\\n\" \"\$config\" >&2; exit 1; }; printf \"%s\\n\" \"\$config\" | grep -nE \"^[[:space:]]*listen|http2\" || true'"
+done 3<<< "$ACTIVE_REVISIONS"
 
 echo
 echo "=== Expected interpretation ==="
